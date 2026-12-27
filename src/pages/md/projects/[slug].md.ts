@@ -33,7 +33,9 @@ export const GET: APIRoute = async ({ props }) => {
   out.push('');
   if (notes?.setupNote) {
     const note = notes.setupNote;
-    out.push('## ' + note.question, '', note.answer, '', note.example, '', note.troubleshooting, '',
+    out.push('## ' + note.question, '', note.answer, '', note.example, '',
+      '[Calculate remaining time](https://shelldex.com/projects/astrbot/#timeout-check)', '',
+      ...note.checks.flatMap(c => ['### ' + c.symptom, '', c.action, '']),
       ...note.sources.map(s => `- [${s.text}](${s.url})`), '');
   }
   if (notes) {

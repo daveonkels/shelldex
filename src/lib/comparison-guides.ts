@@ -1,6 +1,20 @@
+export const fernTrial = {
+  date: '2026-12-26',
+  prompts: ["Remember this preference for future chats using memory. For any Fern weekly brief, use two headings in order: Next steps, Open questions. Now write a Fern weekly brief. Maya owns the draft. Due Friday. Budget undecided.","Write a Fern weekly brief. Maya owns the draft. Due Monday. Budget undecided."],
+  environment: 'One two-chat trial on macOS with Hermes CLI v0.21.6+748.gc0ef5af, the memory tool and local Gemma 4 E4B via Ollama. We used a fresh profile and started a new process for the second chat.',
+  result: 'Hermes saved the two headings in USER.md. The second reply recalled their order, assigned the draft to Maya, changed Friday to Monday and kept the budget undecided. It also added extra sections and left placeholders for Maya to fill in.',
+  control: 'As a control, we sent only the second prompt to a clean Hermes profile with the same model. It kept Maya, Monday and the open budget, but started with “Executive Summary” and “Key Accomplishments” and omitted the requested pair of headings. This is one example. Replies can vary between runs.',
+  lesson: 'The format survived a new chat. The draft still needed an editor. Before scheduling a report, check for empty fields as well as remembered preferences.',
+  setup: 'The first request stopped before inference because this Hermes build required a context window of at least 64,000 tokens. Setting the profile to 65,536 let the trial run. Check what your model and server support before changing this value.',
+  checklist: ['Both headings appear in order', 'Maya owns the draft due Monday', 'The budget stays open', 'No extra sections or placeholders'],
+};
+
 // Editorial review dates are independent of GitHub metric collection dates.
 export const comparisonGuides: Record<string, {
   topic: string; reviewed: string; description: string; distinction: string; trial: string;
+  fieldTest?: {
+    other: string; setup: string; next: string; walkthrough: {name: string; url: string};
+  };
   sources: { name: string; url: string }[];
 }> = {
   'mimiclaw-vs-zclaw': {
@@ -26,25 +40,42 @@ export const comparisonGuides: Record<string, {
     ],
   },
   'hermes-vs-nanoclaw': {
-    topic: 'Skills and containers',
-    reviewed: '2026-11-27',
-    description: 'Compare Hermes Agent’s reusable skills and memory with NanoClaw’s per-agent containers: setup, chat workflows, model access and a practical trial.',
-    distinction: 'Hermes emphasizes carrying experience between tasks through persistent memory and reusable skills. NanoClaw emphasizes running each agent in its own container and connecting those agents to messaging channels. Its current documentation supports a choice of agent harness, including Claude Code and Codex. Start with Hermes when continuity across recurring work is the priority; start with NanoClaw when separate agent workspaces are central to your workflow. Container isolation still depends on the files, credentials and tools you grant access to.',
-    trial: 'Give each agent the same sample weekly briefing. Ask Hermes to remember a formatting preference and reuse it in a new session. In NanoClaw, configure two test groups and verify that each uses its own instructions and workspace. Compare the output and the setup effort before connecting real accounts.',
+    topic: 'Memory or separate workspaces?',
+    reviewed: '2026-12-26',
+    description: 'We tested Hermes memory across two chats. See what it kept, where the brief failed and how to check NanoClaw’s Docker workspaces before connecting a team.',
+    distinction: 'For one recurring report, try Hermes first. You can save a preferred format and inspect it before the next run. For a team, start with NanoClaw if different rooms need different files and instructions. Each agent runs in a container. Check which agent serves each room and which folders it can reach. Two chats connected to the same agent can share context.',
+    trial: 'Use a private test room in NanoClaw. Run both prompts with the same agent in separate sessions. Then ask a second agent with a separate workspace for the brief format without supplying it. If the format crosses over, check shared folders, instructions and routing before connecting a real team.',
+    fieldTest: {
+      other: 'NanoClaw',
+      setup: 'Check Docker access before running the setup wizard. Pick an agent runtime, connect a private test channel and confirm the agent can reply there. The installer can change local tools, so review the steps first.',
+      next: 'For a team, make the second room test a requirement before granting access to shared files.',
+      walkthrough: {name: 'NanoClaw installation diagram and steps', url: 'https://docs.nanoclaw.dev/installation'},
+    },
     sources: [
-      { name: 'Hermes documentation and quick start', url: 'https://github.com/NousResearch/hermes-agent#readme' },
+      { name: 'Hermes model picker screenshots', url: 'https://hermesagent.com/docs/user-guide/configuring-models#setting-the-main-model' },
+      { name: 'Hermes persistent memory', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/memory' },
+      { name: 'Hermes with local Ollama', url: 'https://hermes-agent.nousresearch.com/docs/guides/local-ollama-setup' },
+      { name: 'NanoClaw setup screenshots', url: 'https://docs.nanoclaw.dev/quickstart#set-up-your-assistant' },
       { name: 'NanoClaw setup and container model', url: 'https://github.com/nanocoai/nanoclaw#readme' },
     ],
   },
   'hermes-vs-nanobot': {
-    topic: 'Setup, memory and skills',
-    reviewed: '2026-12-12',
-    description: 'Choose Hermes Agent for reusable skills or Nanobot for a browser workspace. Compare setup, memory, model options and the same two-session file task.',
-    distinction: 'Hermes can turn a procedure into a skill, then refine it as you use it. That helps when a weekly report needs the same checks every time. Nanobot packages its browser workspace and terminal interface with a Python gateway. Its install guide calls for Python 3.11 or newer and a model provider or local model server. You can start with a folder of notes and inspect the files in the browser before adding a chat channel.',
-    trial: 'Give each agent a file containing “Maya owns the draft. Due Friday. Budget undecided.” Ask for a checklist and a separate list of open questions. In a fresh session, replace Friday with Monday and ask for the same format. A useful result keeps the format, changes the deadline and leaves the budget open. Check whether you had to restate any instructions.',
+    topic: 'Memory test and setup',
+    reviewed: '2026-12-26',
+    description: 'Can Hermes remember your briefing format? Read our two-chat test, compare Nanobot’s browser setup and repeat the task with the exact prompts.',
+    distinction: 'Try Hermes first when you want a preference to follow you between sessions. If you prefer to check the inputs and edit the result in a browser, start with Nanobot. Both have memory. The practical question is whether you want the assistant to carry a rule forward automatically or prefer to keep a visible template alongside your files.',
+    trial: 'In Nanobot, use the same workspace and start a new topic for the second prompt. Check the result before opening the first topic. If the format changes, save the two headings in a template file and repeat with a reference to that file. Record the extra step separately.',
+    fieldTest: {
+      other: 'Nanobot',
+      setup: 'After installation, run nanobot webui on your computer. Select a model, start a topic and check that you can see the workspace. The terminal and browser share a gateway, so keep it running for the second prompt.',
+      next: 'For a report you intend to send unchanged, require a complete draft even if the headings are correct.',
+      walkthrough: {name: 'Nanobot’s browser walkthrough', url: 'https://github.com/HKUDS/nanobot/blob/main/docs/webui.md'},
+    },
     sources: [
-      { name: 'Hermes memory and skills overview', url: 'https://github.com/NousResearch/hermes-agent#readme' },
-      { name: 'Nanobot browser and terminal quick start', url: 'https://github.com/HKUDS/nanobot#readme' },
+      { name: 'Hermes model picker screenshots', url: 'https://hermesagent.com/docs/user-guide/configuring-models#setting-the-main-model' },
+      { name: 'Hermes persistent memory', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/memory' },
+      { name: 'Hermes with local Ollama', url: 'https://hermes-agent.nousresearch.com/docs/guides/local-ollama-setup' },
+      { name: 'Nanobot browser and terminal quick start', url: 'https://github.com/HKUDS/nanobot/blob/main/docs/quick-start.md' },
     ],
   },
   'nanobot-vs-zeroclaw': {

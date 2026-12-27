@@ -6,7 +6,7 @@ interface ProfileNotes {
     question: string;
     answer: string;
     example: string;
-    troubleshooting: string;
+    checks: {symptom: string; action: string}[];
     sources: {text: string; url: string}[];
   };
   about?: string;
@@ -62,11 +62,18 @@ const notes: Record<string, ProfileNotes> = {
   astrbot: {
     setupNote: {
       question: 'What does AstrBot keepalive do?',
-      answer: 'In a Shipyard Neo sandbox, keepalive resets the idle timer. The sandbox still expires at its maximum lifetime (TTL).',
-      example: 'Suppose the profile allows 30 minutes of inactivity and the sandbox has a two-hour lifetime. If you send keepalive after 1 hour and 50 minutes of use, you have at most 10 minutes left. Check both idle_timeout in the profile and the sandbox TTL.',
-      troubleshooting: 'If the entire bot goes offline, check the host first. For the standard Docker installation, run docker logs -f astrbot and send a test message. If the container is running but messages never arrive, check the chat adapter connection. Sandbox keepalive cannot restart the bot or reconnect a channel.',
+      answer: 'AstrBot keepalive resets the idle timer for a running Shipyard Neo sandbox. It cannot extend the maximum lifetime (TTL) or start a stopped session.',
+      example: 'With a two-hour TTL and a 30-minute idle timeout, a keepalive at minute 110 leaves at most 10 minutes. The lifetime limit comes first.',
+      checks: [
+        {symptom: 'The sandbox stops after a quiet spell', action: 'Check idle_timeout on the Shipyard Neo profile. Compare it with the gap since the last successful tool call. A chat message alone does not tell you whether a sandbox tool ran.'},
+        {symptom: 'It stops at the same age even during work', action: 'Compare the sandbox creation time with the Shipyard Neo Sandbox TTL setting. Convert seconds to minutes by dividing by 60. Save progress in /workspace before the limit and check for it when you reconnect.'},
+        {symptom: 'The bot goes silent in every chat', action: 'For the standard Docker install, run docker logs -f astrbot and send a private test message. No incoming event? Check the container and chat adapter. If the message arrives, look for a model or tool error before changing sandbox settings.'},
+        {symptom: 'Only scheduled messages are missing', action: 'Check the schedule, time zone and target conversation. A cron expression sets when a task runs. It cannot revive a stopped sandbox or reconnect a messaging channel.'},
+      ],
       sources: [
         {text: 'AstrBot sandbox timeouts', url: 'https://docs.astrbot.app/en/use/astrbot-agent-sandbox.html'},
+        {text: 'Scheduled tasks', url: 'https://docs.astrbot.app/en/use/proactive-agent.html'},
+        {text: 'Message diagnostics', url: 'https://docs.astrbot.app/en/others/diagnostics.html'},
         {text: 'Docker setup and logs', url: 'https://docs.astrbot.app/en/deploy/astrbot/docker.html'},
       ],
     },

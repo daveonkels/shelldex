@@ -1,5 +1,42 @@
 # Cloudflare deployment
 
+## December 26, 2026 — troubleshooting, comparisons and engagement
+
+Cloudflare Worker `shelldex-com` version `476f7f92-aab6-4c0b-b4d5-d40033bee9e1` went live on
+December 27 UTC. To undo the full release, restore
+`947d671b-7ffd-457a-a28d-b79fe9f0995e` in Workers deployments. Leave D1
+intact. Skip intermediate version `e2fb165b-2f7c-4d79-a1a6-ee0af2c4f288`,
+which rejected browser requests with empty streams.
+
+- Kept troubleshooting and the time calculator at the existing AstrBot URL.
+  Compare the profile's organic clicks and CTR separately from the exact
+  query “astrbot keepalive” in Search Console.
+- The two Hermes guides share one local test and a separate clean-profile
+  control. NanoClaw and Nanobot setup guidance comes from upstream docs.
+  Compare each guide's clicks, impressions and CTR against the prior
+  14 days. Use full Search Console days with finalized data.
+- Run `pnpm run growth` with authenticated Wrangler to read the last 14
+  complete UTC days. The first full window is December 28 through January 10,
+  available January 11 UTC. The report excludes the partial launch day
+  of December 27, including one test view and one calculator use.
+  Use setup clicks per 100 measured views for each guide, plus the raw counts
+  and destination split. Also watch AstrBot calculator uses per 100 measured
+  views. Check days with counts for gaps before interpreting changes.
+- Each visible page load can count one of each action per target. A shared
+  comparison URL can open a pair. Setup and profile repository clicks are
+  separate actions. These counts cover all traffic sources, can miss blocked
+  requests and cannot establish unique visitors, search attribution or installs.
+- The `ENGAGEMENT` binding uses the existing `shelldex-engagement` D1 database.
+  The schema in `scripts/engagement.sql` is already applied. Ordinary deploys
+  need no database migration. The counter stores daily totals for known
+  catalog identifiers only and prunes days outside 90 days on new inserts.
+  There is no public report endpoint.
+- Verified 52 catalog entries, 25 tests, 147 sitemap URLs, 829 internal
+  targets across 150 pages, 30 redirect and Git checks and 74 live checks.
+  Six production HTML pages and three Markdown files matched the build
+  byte for byte. Chrome generated the two expected daily counts. Invalid
+  events and cross-origin requests were rejected.
+
 ## December 12, 2026 — discovery and comparison refresh
 
 Published `c1fa77ef-ba00-48e2-9290-eeb8e4d27661` to shelldex.com.

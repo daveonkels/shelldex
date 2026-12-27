@@ -5,7 +5,7 @@ import { loadLeaderboard } from '../src/lib/compare';
 import { buildEditorial } from '../src/lib/editorial';
 import { agentFaq } from '../src/lib/agent-faq';
 import { editionRows } from '../src/lib/spike-edition';
-import { comparisonGuides } from '../src/lib/comparison-guides';
+import { comparisonGuides, fernTrial } from '../src/lib/comparison-guides';
 import { weeklyAdditions } from '../src/lib/leaderboard-display';
 import { languageLabel } from '../src/lib/constants';
 
@@ -55,6 +55,9 @@ const week = plain(analysis.match(/<ol[^>]*class="totals"[^>]*>([\s\S]*?)<\/ol>/
 for (const row of editionRows(projects)) {
   assert(week.includes(row.name + ' ' + row.lastWeek.toLocaleString('en-US')), 'Weekly additions drifted for ' + row.name);
 }
+const astrbot = fs.readFileSync('dist/projects/astrbot/index.html', 'utf8');
+assert(astrbot.includes('id="timeout-check"') && astrbot.includes('data-action="repository"'));
+assert(astrbot.includes('data-page="astrbot"') && astrbot.includes('data-action="setup"'));
 const hub = fs.readFileSync('dist/compare/index.html', 'utf8');
 const sitemap = fs.readFileSync('dist/sitemap-0.xml', 'utf8');
 for (const [pair, guide] of Object.entries(comparisonGuides)) {
@@ -64,6 +67,13 @@ for (const [pair, guide] of Object.entries(comparisonGuides)) {
   const html = fs.readFileSync('dist' + href + 'index.html', 'utf8');
   const md = fs.readFileSync('dist/md/compare/' + pair + '.md', 'utf8');
   assert(plain(html).includes(guide.trial) && md.includes(guide.trial), pair + ' trial missing');
+  if (guide.fieldTest) {
+    for (const text of [fernTrial.result,fernTrial.control,...fernTrial.prompts,guide.fieldTest.setup]) {
+      assert(plain(html).includes(text) && md.includes(text), pair + ' trial evidence missing');
+    }
+    assert.equal(html.split('data-action="setup"').length, 3, pair + ' needs both setup links');
+    assert(html.includes('data-page="' + pair + '"'));
+  }
   for (const source of guide.sources) assert(html.includes(source.url) && md.includes(source.url), source.url);
   for (const slug of pair.split('-vs-')) {
     const profile = fs.readFileSync('dist/projects/' + slug + '/index.html', 'utf8');

@@ -1,4 +1,5 @@
 ---
+import FieldTrial from '../../components/FieldTrial.astro';
 import Layout from '../../layouts/Layout.astro';
 import DataStamp from '../../components/DataStamp.astro';
 import MomentumSparkline from '../../components/MomentumSparkline.astro';
@@ -58,19 +59,22 @@ const schema = {
     <nav aria-label="Breadcrumb" class="text-sm text-ledger-muted mb-5"><a href="/compare/" class="underline">Compare</a> / {title}</nav>
     <h1 class="mb-3">{title}</h1>
     <DataStamp date={generated} />
+    {guide?.fieldTest && <p class="text-lg max-w-3xl mt-4">{guide.distinction}</p>}
     {!guide && <p class="text-ledger-muted max-w-3xl mt-3">{summary}</p>}
     <div class="grid sm:grid-cols-2 gap-3 my-6">{[a,b].map(p => <section class="rounded-xl border border-ledger-border bg-ledger-surface p-4">
       <h2 data-heading="card">{choiceNote(p) ? 'Choose '+p.name+' if…' : 'What '+p.name+' does'}</h2>
       <p class="text-ledger-muted my-1">{choiceNote(p) ?? p.description}</p>
       <a class="underline text-sm" href={'/projects/'+p.slug+'/'}>{p.name} profile</a>
-      {quickStartUrl(p) && <a class="underline text-sm ml-4" href={quickStartUrl(p)!}>{p.name} setup ↗</a>}
+      {quickStartUrl(p) && <a class="underline text-sm ml-4" data-action="setup" data-project={p.slug} href={quickStartUrl(p)!}>{p.name} setup ↗</a>}
     </section>)}</div>
     {guide && <section aria-labelledby="practical-difference" class="my-8 max-w-3xl">
-      <h2 id="practical-difference" class="mb-3">What is the practical difference?</h2>
-      <p class="text-ledger-muted">{guide.distinction}</p>
-      <h3 class="mt-5 mb-2">Try the same task in both</h3>
-      <p class="text-ledger-muted">{guide.trial}</p>
-      <p class="text-sm text-ledger-faint mt-4">Documentation reviewed <time datetime={guide.reviewed}>{guide.reviewed}</time>. These suggested trials are based on project documentation. Shelldex has not benchmarked the agents.</p>
+      {guide.fieldTest ? <FieldTrial test={guide.fieldTest} trial={guide.trial} /> : <>
+        <h2 id="practical-difference" class="mb-3">What is the practical difference?</h2>
+        <p class="text-ledger-muted">{guide.distinction}</p>
+        <h3 class="mt-5 mb-2">Try the same task in both</h3>
+        <p class="text-ledger-muted">{guide.trial}</p>
+      </>}
+      <p class="text-sm text-ledger-faint mt-5">Documentation reviewed <time datetime={guide.reviewed}>{guide.reviewed}</time>. {!guide.fieldTest && 'These trials are suggestions based on the project guides.'}</p>
       <ul class="mt-2 text-sm">{guide.sources.map(source => <li><a class="underline" href={source.url}>{source.name} ↗</a></li>)}</ul>
     </section>}
     {highlights.length > 0 && <section aria-label="Differences at a glance" class="grid sm:grid-cols-3 gap-2 mt-6 mb-5">

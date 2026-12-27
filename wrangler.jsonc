@@ -9,10 +9,17 @@
       "custom_domain": true
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "ENGAGEMENT",
+      "database_name": "shelldex-engagement",
+      "database_id": "9538c0c2-2603-4664-a090-1e63819e69f4"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/leaderboard", "/leaderboard/*", "/projects/*", "/compare/*", "/alternatives/*", "/api/projects/*", "/api/compare/*", "/md/projects/*", "/md/compare/*"],
+    "run_worker_first": ["/_engagement", "/", "/leaderboard", "/leaderboard/*", "/projects/*", "/compare/*", "/alternatives/*", "/api/projects/*", "/api/compare/*", "/md/projects/*", "/md/compare/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }
