@@ -90,7 +90,7 @@ const breadcrumbJsonLd = {
       <div class="rank-title"><h3 class="font-display text-xl font-bold"><span class="font-mono text-ledger-muted text-sm mr-2">{i+1}.</span><a href={'/projects/'+p.slug+'/'}>{p.name}</a></h3><span class="text-sm font-mono">{formatStars(p.stars ?? 0)} stars</span></div><div class="rank-summary">
       <p class="text-ledger-muted mt-2">{p.tagline}</p>
       {(verifiedSetup(p).devices || verifiedSetup(p).localModel) && <p class="text-sm mt-2">{[verifiedSetup(p).devices, verifiedSetup(p).localModel && modelAccess(p)].filter(Boolean).join(' · ')}</p>}
-      </div><div class="row-actions text-sm"><a class="underline" href={'/projects/'+p.slug+'/'}>Profile</a><a class="underline" href={compareHref(p.slug)}>Compare with OpenClaw</a>{quickStartUrl(p) && <a class="underline" href={quickStartUrl(p)!}>Project guide ↗</a>}</div>
+      </div><div class="row-actions text-sm"><a class="underline" href={'/projects/'+p.slug+'/'}>Profile</a><a class="underline" href={compareHref(p.slug)}>Compare with OpenClaw</a>{quickStartUrl(p) && <a class="underline" data-action="setup" data-project={p.slug} href={quickStartUrl(p)!}>Project guide ↗</a>}</div>
     </li>)}</ol>
     {historical.length>0 && <section class="mt-8"><h2 class="font-display text-xl font-semibold">Historical listings</h2>{historical.map(p=><p id={p.slug} class="my-2"><a class="underline" href={'/projects/'+p.slug+'/'}>{p.name}</a> · {archiveNotice(p)}</p>)}</section>}
     <!-- Bottom CTA -->

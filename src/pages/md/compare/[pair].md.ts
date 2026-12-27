@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { comparisonGuides } from '../../../lib/comparison-guides';
+import { comparisonGuides, fernTrial } from '../../../lib/comparison-guides';
 import { loadProjects } from '../../../lib/projects';
 import { comparisonRows, generateRecommendation, getIndexableComparePairs, loadLeaderboard } from '../../../lib/compare';
 
@@ -21,7 +21,15 @@ export const GET: APIRoute = ({ props, params }) => {
   const out = [
     `# ${a.name} vs ${b.name}`, '',
     ...(guide ? [guide.distinction, '', '## Try the same task in both', '', guide.trial, '',
-      'Based on project documentation reviewed ' + guide.reviewed + '. Shelldex has not benchmarked the agents.', '',
+      ...(guide.fieldTest ? [
+        '## What we tested on ' + fernTrial.date, '', fernTrial.environment, '',
+        fernTrial.result, '', fernTrial.control, '', fernTrial.lesson, '', fernTrial.setup, '',
+        'We checked ' + guide.fieldTest.other + ' through documentation only.', '',
+        guide.fieldTest.setup, '', '[' + guide.fieldTest.walkthrough.name + '](' + guide.fieldTest.walkthrough.url + ')', '',
+        ...fernTrial.prompts.map((prompt, i) => 'Chat ' + (i+1) + ' — ' + prompt), '',
+        ...fernTrial.checklist.map(item => '- [ ] ' + item), '', guide.fieldTest.next, '',
+      ] : []),
+      'Documentation reviewed ' + guide.reviewed + '.', '',
       ...guide.sources.map(s => `- [${s.name}](${s.url})`), ''] : [generateRecommendation(a,b), '']),
     `Metrics checked ${generated.slice(0,10)}. [How we measure](https://shelldex.com/methodology/).`, '',
     `| Measure | ${a.name} | ${b.name} |`, '| --- | --- | --- |',

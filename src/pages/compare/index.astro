@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import DataStamp from '../../components/DataStamp.astro';
 import { comparisonGuides } from '../../lib/comparison-guides';
-import { archiveNotice } from '../../lib/agent-choice';
+import { archiveNotice, quickStartUrl } from '../../lib/agent-choice';
 import { loadProjects } from '../../lib/projects';
 import { comparisonRows, getFeaturedComparePairs, getIndexableComparePairs, loadLeaderboard } from '../../lib/compare';
 
@@ -32,6 +32,7 @@ const clientProjects = Object.fromEntries(
       name: project.name,
       tagline: project.tagline,
       archive: archiveNotice(project),
+      setup: quickStartUrl(project),
       rows: Object.fromEntries(comparisonRows(project, project, entries.get(project.slug) || null, entries.get(project.slug) || null)
         .map(r => [r.label, r.values[0]])),
     },
@@ -263,7 +264,10 @@ const pageDescription = 'Choose two AI agents to compare their setup, model supp
 
         var summary = lines.length
           ? '<ul class="space-y-2">' + lines.map(function (slug) {
-              return '<li><a class="underline" href="/projects/' + encodeURIComponent(slug) + '/">' + esc(projects[slug].name) + '</a> — ' + esc(projects[slug].tagline) + '</li>';
+              const project = projects[slug];
+              const setup = project.setup && project.setup.startsWith('https://')
+                ? '<a class="underline block py-2" data-action="setup" data-project="' + esc(slug) + '" href="' + esc(project.setup) + '">' + esc(project.name) + ' setup ↗</a>' : '';
+              return '<li><a class="underline" href="/projects/' + encodeURIComponent(slug) + '/">' + esc(project.name) + '</a> — ' + esc(project.tagline) + setup + '</li>';
             }).join('') + '</ul>'
           : '<p class="text-sm text-ledger-faint">Both entries are historical.</p>';
 
@@ -292,7 +296,9 @@ const pageDescription = 'Choose two AI agents to compare their setup, model supp
             '</div>' +
           '</div>';
 
+        results.dataset.pair = pair;
         results.classList.remove('hidden');
+        document.dispatchEvent(new Event('comparison-rendered'));
         const copy = results.querySelector('#copy-link');
         copy?.addEventListener('click', async () => {
           const url = new URL(compareHref(aSlug, bSlug), location.origin).href;

@@ -32,6 +32,8 @@ const resolvedCanonical = canonicalUrl === '' ? undefined : canonicalUrl || `htt
 // Count whole UTC calendar days; the static value remains useful without JavaScript.
 const buildDay = new Date().toISOString().slice(0, 10);
 const daysSinceRename = Math.floor((Date.parse(buildDay) - Date.parse('2026-01-29')) / 86400000);
+const measuredPage = Astro.url.pathname.match(/^\/(?:projects|compare)\/([a-z0-9-]+)\/$/)?.[1]
+  ?? Astro.url.pathname.match(/^\/(compare|best-alternatives)\/$/)?.[1];
 const sectionParents: Record<string, string> = {projects:'/', alternatives:'/best-alternatives/', methodology:'/about/', badges:'/submit/'};
 function navCurrent(path: string) {
   const here = Astro.url.pathname;
@@ -192,9 +194,13 @@ const ogImageType = inferImageType(ogImage);
       </script>
     </nav>
 
-    <main id="main-content" tabindex="-1" class="flex-1 min-w-0">
+    <main data-page={measuredPage} id="main-content" tabindex="-1" class="flex-1 min-w-0">
       <slot />
     </main>
+    <script>
+      import { observeActions } from '../lib/record-actions.js';
+      if (location.origin === 'https://shelldex.com') observeActions(document, navigator, window.fetch.bind(window));
+    </script>
 
     <footer class="border-t border-ledger-border mt-16">
       <div class="max-w-[72rem] mx-auto px-5 sm:px-8 py-10 sm:py-14">
@@ -223,6 +229,7 @@ const ogImageType = inferImageType(ogImage);
             <a href="/leaderboard/" class="hover:text-ledger-red transition-colors">Leaderboard</a>
             <a href="/compare/" class="hover:text-ledger-red transition-colors">Compare</a>
             <a href="/analysis/" class="hover:text-ledger-red transition-colors">Analysis</a>
+            <a href="/about/#privacy" class="hover:text-ledger-red">Privacy</a>
             <a href="/methodology/" class="hover:text-ledger-red">Methodology &amp; corrections</a>
             <a href="/ideas/" class="hover:text-ledger-red">Ideas</a>
             <a href="/faq/" class="hover:text-ledger-red">FAQ</a>

@@ -1,4 +1,5 @@
 ---
+import SandboxTimer from '../../components/SandboxTimer.astro';
 import Layout from '../../layouts/Layout.astro';
 import MomentumSparkline from '../../components/MomentumSparkline.astro';
 import { loadProjects, formatStars } from '../../lib/projects';
@@ -130,7 +131,7 @@ const alternativesLinkLabel = INDEXABLE_ALTERNATIVE_SLUGS.has(slug)
 
 const topics: Record<string, string> = {
   langbot: 'Group chat, knowledge bases and Docker setup',
-  astrbot: 'Keepalive, sandbox timeouts and Docker setup',
+  astrbot: 'Keepalive timeout calculator and Docker checks',
   aionui: 'Desktop setup and a first file task',
   moltis: 'Voice, memory and chat setup in Rust',
   mimiclaw: 'ESP32-S3 requirements and Telegram setup',
@@ -150,7 +151,7 @@ const guides = Object.keys(comparisonGuides)
 
 <Layout
   title={pageTitle}
-  description={archive || setupNote?.answer || description}
+  description={archive || (setupNote ? 'Find out how much time an AstrBot sandbox has left after keepalive. Compare TTL and idle timeout, then check Docker, chat delivery and scheduled jobs.' : description)}
   markdownUrl={`https://shelldex.com/md/projects/${slug}.md`}
   jsonUrl={`https://shelldex.com/api/projects/${slug}.json`}
 >
@@ -190,7 +191,7 @@ const guides = Object.keys(comparisonGuides)
         </span>
         {stars !== undefined && stars > 0 && github && (
           <a
-            href={`https://github.com/${github}`}
+            data-action="repository" data-project={slug} href={`https://github.com/${github}`}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ledger-surface border border-ledger-border text-sm font-medium text-ledger-text hover:border-ledger-border-strong transition-colors"
@@ -214,8 +215,13 @@ const guides = Object.keys(comparisonGuides)
     {setupNote && <section id="keepalive" class="mb-8 max-w-3xl space-y-3">
       <h2 class="font-display text-2xl font-bold">{setupNote.question}</h2>
       <p class="text-lg">{setupNote.answer}</p>
-      <p>{setupNote.example}</p>
-      <p>{setupNote.troubleshooting}</p>
+      <SandboxTimer example={setupNote.example} />
+      <h3 class="pt-3">What stopped working?</h3>
+      {setupNote.checks.map(check => <details class="border-b border-ledger-border pb-3">
+        <summary class="font-semibold cursor-pointer py-2">{check.symptom}</summary>
+        <p>{check.action.split(/(docker logs -f astrbot|idle_timeout|\/workspace)/g).map((part,i) =>
+          i % 2 ? <code class="bg-ledger-surface px-1">{part}</code> : part)}</p>
+      </details>)}
       <div class="flex flex-wrap gap-4 text-sm">{setupNote.sources.map(source =>
         <a class="underline" href={source.url}>{source.text} ↗</a>)}</div>
     </section>}
@@ -224,7 +230,7 @@ const guides = Object.keys(comparisonGuides)
     <section class="mb-8">
       <h2 class="font-display text-sm font-semibold text-ledger-faint uppercase tracking-wider mb-3">About</h2>
       <p class="text-ledger-muted leading-relaxed text-lg max-w-3xl">{description}</p>
-      {github && <a href={'https://github.com/'+github+'#readme'} class="inline-block text-sm underline mt-2">Read the project documentation ↗</a>}
+      {github && <a data-action="repository" data-project={slug} href={'https://github.com/'+github+'#readme'} class="inline-block text-sm underline mt-2">Read the project documentation ↗</a>}
     </section>
 
     <!-- At a Glance -->
@@ -314,7 +320,7 @@ const guides = Object.keys(comparisonGuides)
       {setup.devices && <p><strong>Devices:</strong> {setup.devices}.</p>}
       {setup.setup && <p><strong>One setup option:</strong> {setup.setup}.</p>}
       <p class="my-3 text-ledger-muted"><strong>Suggested first task:</strong> {firstTask(project)}</p>
-      <a href={startUrl} class="sd-primary">Open the project’s setup instructions ↗</a>
+      <a href={startUrl} data-action="setup" data-project={slug} class="sd-primary">Open the project’s setup instructions ↗</a>
       {setup.source && setup.source !== startUrl && <a href={setup.source} class="underline ml-3">Model documentation ↗</a>}
     </section>}
     <!-- GitHub Stats -->
@@ -439,7 +445,7 @@ const guides = Object.keys(comparisonGuides)
     {github && (
       <div class="mb-10">
         <a
-          href={`https://github.com/${github}`}
+          data-action="repository" data-project={slug} href={`https://github.com/${github}`}
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-3 px-6 py-3 bg-ledger-red-bg/50 border border-ledger-border rounded-lg text-ledger-muted hover:border-ledger-red/40 hover:text-ledger-red transition-all duration-200"

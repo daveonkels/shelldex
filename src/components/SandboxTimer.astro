@@ -1,0 +1,48 @@
+---
+interface Props { example: string }
+const { example } = Astro.props;
+---
+<section id="timeout-check" class="rounded-xl border border-ledger-border bg-ledger-surface p-5 scroll-mt-24">
+  <h3>How much time would keepalive buy?</h3>
+  <p class="text-sm text-ledger-muted my-2">Use minutes for all three values. Assume the sandbox is still running and receives no more activity after this reset.</p>
+  <div id="timeout-inputs" hidden>
+    <div class="grid gap-3 sm:grid-cols-3 my-4">
+      <label>Lifetime (TTL)<input type="number" min="1" value="120" required /></label>
+      <label>Idle timeout<input type="number" min="1" value="30" required /></label>
+      <label>Age now<input type="number" min="0" value="110" required /></label>
+    </div>
+    <output class="block font-semibold" aria-live="polite"></output>
+    <p class="mt-2 text-sm text-ledger-muted">Calculated on this device. No connection to your bot is needed.</p>
+  </div>
+  <p id="timeout-example">{example}</p>
+</section>
+<style>
+  label {font-size:.9rem;font-weight:600;min-width:0}
+  input {display:block;background:#fff;border:1px solid #978a79;border-radius:.4rem;width:100%;min-height:44px;padding:.5rem;margin-top:.35rem;font:1rem monospace}
+  output {color:#086555}
+</style>
+<script>
+  import { remainingTime } from '../lib/sandbox-timer.js';
+  const controls = document.querySelector<HTMLElement>('#timeout-inputs');
+  if (controls) {
+    const inputs = Array.from(controls.querySelectorAll('input'));
+    const output = controls.querySelector('output')!;
+    const update = () => {
+      const [ttl,idle,age] = inputs.map(i => i.valueAsNumber);
+      const result = remainingTime(ttl,idle,age);
+      if (!result) {
+        output.value = 'Use whole minutes. Both limits must be positive and age can be zero.';
+      } else if (!result.minutes) {
+        output.value = 'The TTL has elapsed. Start a new sandbox before retrying the task.';
+      } else {
+        const cause = result.limit === 'both' ? 'Both timers expire together.' :
+          result.limit === 'ttl' ? 'The lifetime limit comes first.' : 'The idle timeout comes first.';
+        output.value = 'Up to ' + result.minutes + (result.minutes === 1 ? ' minute' : ' minutes') + ' left. ' + cause;
+      }
+    };
+    controls.addEventListener('input', update);
+    update();
+    document.querySelector<HTMLElement>('#timeout-example')!.hidden = true;
+    controls.hidden = false;
+  }
+</script>
